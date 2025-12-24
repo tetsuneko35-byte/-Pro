@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>最強スクワット・アラート Pro | 継続記録機能付き</title>
+
+    <style>
+
+        :root {
+
+            --primary-color: #ff4757;
+
+            --success-color: #2ed573;
+
+            --bg-color: #f1f2f6;
+
+            --text-color: #2f3542;
+
+        }
+
+        body {
+
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+
+            background-color: var(--bg-color);
+
+            color: var(--text-color);
+
+            margin: 0;
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            min-height: 100vh;
+
+            padding: 10px;
+
+            text-align: center;
+
+        }
+
+        .container {
+
+            max-width: 600px;
+
+            width: 100%;
+
+            background: white;
+
+            padding: 30px 20px;
+
+            border-radius: 24px;
+
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+
+            margin-bottom: 20px;
+
+            box-sizing: border-box;
+
+        }
+
+        h1 { color: var(--primary-color); margin-bottom: 5px; font-size: 1.8rem; }
+
+        
+
+        /* ステータスバー */
+
+        .status-grid {
+
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 15px;
+
+            margin: 20px 0;
+
+        }
+
+        .status-card {
+
+            background: #f8f9fa;
+
+            padding: 15px;
+
+            border-radius: 15px;
+
+            border-bottom: 4px solid #dfe4ea;
+
+        }
+
+        .status-label { font-size: 0.8rem; color: #747d8c; display: block; }
+
+        .status-value { font-size: 1.5rem; font-weight: bold; color: var(--text-color); }
+
+        .timer-display {
+
+            font-size: 4.5rem;
+
+            font-weight: bold;
+
+            margin: 10px 0;
+
+            font-family: 'Courier New', Courier, monospace;
+
+            color: var(--text-color);
+
+        }
+
+        .controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; }
+
+        .btn {
+
+            border: none;
+
+            padding: 12px 25px;
+
+            font-size: 1rem;
+
+            border-radius: 12px;
+
+            cursor: pointer;
+
+            font-weight: bold;
+
+            transition: all 0.2s;
+
+        }
+
+        .btn-main { background: var(--primary-color); color: white; width: 100%; font-size: 1.2rem; }
+
+        .btn-sub { background: #747d8c; color: white; }
+
+        .btn-squat { background: var(--success-color); color: white; padding: 20px; font-size: 1.5rem; width: 100%; margin-top: 10px; }
+
+        .btn:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        .btn:active { transform: translateY(0); }
+
+        /* 派手な演出 */
+
+        #alert-overlay {
+
+            display: none;
+
+            position: fixed;
+
+            top: 0; left: 0; width: 100%; height: 100%;
+
+            background: rgba(255, 0, 0, 0.95);
+
+            color: white;
+
+            z-index: 1000;
+
+            justify-content: center;
+
+            align-items: center;
+
+            flex-direction: column;
+
+            animation: blink 0.4s infinite;
+
+        }
+
+        @keyframes blink {
+
+            0%, 100% { background: #ff4757; }
+
+            50% { background: #2f3542; }
+
+        }
+
+        .ad-space { margin: 25px 0; overflow: hidden; }
+
+        .policy {
+
+            font-size: 0.75rem;
+
+            color: #a4b0be;
+
+            margin-top: 40px;
+
+            text-align: left;
+
+            max-width: 600px;
+
+            line-height: 1.6;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>🔥 最強スクワット Pro</h1>
+
+        
+
+        <div class="status-grid">
+
+            <div class="status-card">
+
+                <span class="status-label">継続日数</span>
+
+                <span class="status-value" id="streak-days">0</span> 日目
+
+            </div>
+
+            <div class="status-card">
+
+                <span class="status-label">本日の合計</span>
+
+                <span class="status-value" id="total-squats">0</span> 回
+
+            </div>
+
+        </div>
+
+        <div class="timer-display" id="timer">60:00</div>
+
+        
+
+        <div class="controls">
+
+            <button class="btn btn-main" id="start-btn" onclick="startTimer()">タイマー開始</button>
+
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+        <p style="margin-bottom: 5px; font-weight: bold;">スクワットしたらカウント！</p>
+
+        <button class="btn btn-squat" onclick="addSquat()">＋ スクワット完了</button>
+
+        <div class="ad-space">
+
+            <a href="https://px.a8.net/svt/ejp?a8mat=45FY5Z+44UE0I+25KS+6EU6P" rel="nofollow">
+
+            <img border="0" width="300" height="250" alt="" src="https://www27.a8.net/svt/bgt?aid=251006903250&wid=001&eno=01&mid=s00000010054001077000&mc=1"></a>
+
+            <img border="0" width="1" height="1" src="https://www14.a8.net/0.gif?a8mat=45FY5Z+44UE0I+25KS+6EU6P" alt="">
+
+        </div>
+
+    </div>
+
+    <div id="alert-overlay">
+
+        <div style="font-size: 3rem; font-weight: bold; margin-bottom: 20px;">🚨 警告：座りすぎ 🚨</div>
+
+        <div style="font-size: 2rem; margin-bottom: 30px;">今すぐ10回スクワットせよ！</div>
+
+        <button class="btn btn-squat" style="width: 250px;" onclick="stopAlert()">完了して戻る</button>
+
+    </div>
+
+    <div class="policy">
+
+        <h3>プライバシーポリシー</h3>
+
+        <p>当サイトは、ユーザーの利便性向上のためブラウザのLocalStorageを使用します。カウントデータや継続日数はあなたのブラウザ内にのみ保存され、サーバーへ送信されることはありません。また、A8.netの広告システムを利用しています。</p>
+
+    </div>
+
+    <script>
+
+        let timeLeft = 3600;
+
+        let timerId = null;
+
+        let squatCount = parseInt(localStorage.getItem('squatCount') || '0');
+
+        let streak = parseInt(localStorage.getItem('streak') || '0');
+
+        let lastDate = localStorage.getItem('lastDate');
+
+        // 初期表示
+
+        document.getElementById('total-squats').textContent = squatCount;
+
+        checkStreak();
+
+        function checkStreak() {
+
+            const today = new Date().toLocaleDateString();
+
+            if (lastDate === today) {
+
+                // すでに本日実施済み
+
+            } else {
+
+                const yesterday = new Date();
+
+                yesterday.setDate(yesterday.getDate() - 1);
+
+                if (lastDate === yesterday.toLocaleDateString()) {
+
+                    // 継続中（何もしない、初回のカウントアップ待ち）
+
+                } else if (lastDate) {
+
+                    // 途切れた
+
+                    streak = 0;
+
+                    localStorage.setItem('streak', 0);
+
+                }
+
+            }
+
+            document.getElementById('streak-days').textContent = streak;
+
+        }
+
+        function updateDisplay() {
+
+            const min = Math.floor(timeLeft / 60);
+
+            const sec = timeLeft % 60;
+
+            document.getElementById('timer').textContent = `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+
+        }
+
+        function startTimer() {
+
+            if (timerId) clearInterval(timerId);
+
+            timeLeft = 3600;
+
+            updateDisplay();
+
+            document.getElementById('start-btn').textContent = "リセットして開始";
+
+            
+
+            timerId = setInterval(() => {
+
+                timeLeft--;
+
+                updateDisplay();
+
+                if (timeLeft <= 0) {
+
+                    triggerAlert();
+
+                    clearInterval(timerId);
+
+                }
+
+            }, 1000);
+
+        }
+
+        function triggerAlert() {
+
+            document.getElementById('alert-overlay').style.display = 'flex';
+
+            const audio = new AudioContext(); // 音を鳴らす準備（ブラウザ制限があるためインタラクションが必要）
+
+        }
+
+        function stopAlert() {
+
+            document.getElementById('alert-overlay').style.display = 'none';
+
+            addSquat(10); // 警告終了時に10回加算
+
+            startTimer(); // 次の1時間を開始
+
+        }
+
+        function addSquat(num = 1) {
+
+            squatCount += num;
+
+            document.getElementById('total-squats').textContent = squatCount;
+
+            localStorage.setItem('squatCount', squatCount);
+
+            // ストリーク更新
+
+            const today = new Date().toLocaleDateString();
+
+            if (lastDate !== today) {
+
+                streak++;
+
+                lastDate = today;
+
+                localStorage.setItem('streak', streak);
+
+                localStorage.setItem('lastDate', today);
+
+                document.getElementById('streak-days').textContent = streak;
+
+            }
+
+            // 演出
+
+            const valEl = document.getElementById('total-squats');
+
+            valEl.style.color = 'var(--success-color)';
+
+            setTimeout(() => { valEl.style.color = 'var(--text-color)'; }, 500);
+
+        }
+
+    </script>
+
+</body>
+
+</html>
